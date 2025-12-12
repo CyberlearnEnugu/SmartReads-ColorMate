@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Color Mate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF4500; /* Orange Red */
+            --primary-hover: #ff5714;
+            --active: #ff0000; /* Red */
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #000000;
+            --text-light: #555;
+            --border: #e0e0e0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Mode Override */
+        body.dark-mode {
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #ffffff;
+            --text-light: #bbb;
+            --border: #444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            transition: var(--transition);
+            min-height: 100vh;
+            padding-bottom: 50px;
+            overflow-y: scroll; /* Always show scrollbar to prevent layout shift */
+        }
+
+        /* --- UI Components --- */
+        .container {
+            max-width: 1200px; /* Blog post container width */
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 { font-weight: 700; color: var(--primary); }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+        .btn:active, .btn.active-state { background-color: var(--active); transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background-color: var(--active);
+            color: white;
+            border-color: var(--active);
+        }
+
+        /* Grid Layout */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) { .app-grid { grid-template-columns: 1fr; } }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        h2 { font-size: 1.2rem; margin-bottom: 15px; border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
+
+        /* --- Section: Picker --- */
+        .color-display {
+            width: 100%;
+            height: 150px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            border: 2px solid var(--border);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .color-display h3 {
+            background: rgba(255,255,255,0.8);
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: #000;
+        }
+
+        .picker-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; }
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; }
+
+        .input-group { margin-bottom: 10px; }
+        .input-group label { font-size: 0.8rem; color: var(--text-light); display: block; margin-bottom: 4px; }
+        .code-row { display: flex; gap: 10px; }
+        .code-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* --- Section: Harmonies --- */
+        .palette-container { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .color-swatch {
+            flex: 1;
+            min-width: 60px;
+            height: 80px;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            padding-bottom: 5px;
+            font-size: 0.7rem;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .color-swatch:hover { transform: scale(1.05); z-index: 2; }
+
+        /* --- Section: Gradient --- */
+        .gradient-preview {
+            height: 120px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+        .gradient-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* --- Section: Image Extractor --- */
+        .image-area {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg);
+        }
+        .image-area img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .hidden-file { display: none; }
+
+        /* --- Section: Preview & Contrast --- */
+        .preview-box {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+        }
+        .accessibility-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .pass { background: #d4edda; color: #155724; }
+        .fail { background: #f8d7da; color: #721c24; }
+
+        /* --- History --- */
+        .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; }
+        .history-item { width: 100%; padding-top: 100%; border-radius: 50%; cursor: pointer; border: 1px solid var(--border); }
+
+        /* --- Toast Notification --- */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Utilities */
+        .mt-2 { margin-top: 20px; }
+        .w-100 { width: 100%; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎨 Color<span style="color:var(--text)">Mate</span></h1>
+        <div style="display: flex; gap:10px">
+            <button class="btn btn-outline" onclick="toggleFullScreen()">⛶ Full Screen</button>
+            <button class="btn btn-outline" onclick="toggleTheme()">🌓 Mode</button>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('picker')">Picker & Codes</button>
+        <button class="tab-btn" onclick="switchTab('generator')">Generator</button>
+        <button class="tab-btn" onclick="switchTab('gradient')">Gradient</button>
+        <button class="tab-btn" onclick="switchTab('image')">Image Extractor</button>
+        <button class="tab-btn" onclick="switchTab('preview')">Preview & Contrast</button>
+    </div>
+
+    <div class="app-grid">
+        
+        <!-- Left Column: Main Controls -->
+        <div class="col-left">
+            <div class="card">
+                <h2>Select Color</h2>
+                <div class="color-display" id="mainColorDisplay">
+                    <h3 id="displayHex">#FF4500</h3>
+                </div>
+                
+                <div class="picker-controls">
+                    <input type="color" id="nativePicker" value="#FF4500">
+                    <div style="flex:1">
+                        <label>Hue / Sat / Light</label>
+                        <input type="range" class="w-100" min="0" max="360" id="hueSlider">
+                    </div>
+                </div>
+
+                <div class="picker-controls" style="flex-wrap: wrap;">
+                    <button class="btn w-100" id="eyedropperBtn">🖊️ Eyedropper</button>
+                    <button class="btn btn-outline w-100" onclick="generateRandomColor()">🎲 Random Color</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>History</h2>
+                <div class="history-grid" id="historyContainer"></div>
+                <button class="btn btn-outline w-100 mt-2" onclick="clearHistory()">Clear History</button>
+            </div>
+        </div>
+
+        <!-- Right Column: Dynamic Content -->
+        <div class="col-right">
+            
+            <!-- Tab: Picker & Codes -->
+            <div id="tab-picker" class="tab-content">
+                <div class="card">
+                    <h2>Color Codes</h2>
+                    <div class="input-group">
+                        <label>HEX</label>
+                        <div class="code-row">
+                            <input type="text" class="code-input" id="inputHex">
+                            <button class="btn" onclick="copyToClipboard('inputHex')">Copy</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>RGB</label>
+                        <div class="code-row">
+                            <input type="text" class="code-input" id="inputRgb">
+                            <button class="btn" onclick="copyToClipboard('inputRgb')">Copy</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>HSL</label>
+                        <div class="code-row">
+                            <input type="text" class="code-input" id="inputHsl">
+                            <button class="btn" onclick="copyToClipboard('inputHsl')">Copy</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>CMYK</label>
+                        <div class="code-row">
+                            <input type="text" class="code-input" id="inputCmyk">
+                            <button class="btn" onclick="copyToClipboard('inputCmyk')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Generator -->
+            <div id="tab-generator" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2>Color Harmonies</h2>
+                    <select id="harmonyType" class="code-input w-100" style="margin-bottom:15px" onchange="generateHarmonies()">
+                        <option value="complementary">Complementary</option>
+                        <option value="analogous">Analogous</option>
+                        <option value="triadic">Triadic</option>
+                        <option value="tetradic">Tetradic</option>
+                        <option value="monochromatic">Monochromatic</option>
+                        <option value="split">Split Complementary</option>
+                    </select>
+                    
+                    <div class="palette-container" id="harmonyContainer">
+                        <!-- Generated colors go here -->
+                    </div>
+                    <button class="btn w-100 mt-2" onclick="savePalette()">💾 Save Current Palette</button>
+                </div>
+
+                <div class="card">
+                    <h2>Saved Palettes</h2>
+                    <div id="savedPalettes"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Gradient -->
+            <div id="tab-gradient" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2>Gradient Generator</h2>
+                    <div class="gradient-preview" id="gradientPreview"></div>
+                    <div class="gradient-controls">
+                        <input type="color" id="grad1" value="#FF4500" oninput="updateGradient()">
+                        <input type="color" id="grad2" value="#FFFF00" oninput="updateGradient()">
+                        <select id="gradType" class="code-input" onchange="updateGradient()">
+                            <option value="linear">Linear</option>
+                            <option value="radial">Radial</option>
+                        </select>
+                        <input type="range" id="gradAngle" min="0" max="360" value="90" oninput="updateGradient()">
+                    </div>
+                    <div class="mt-2">
+                        <label>CSS Code</label>
+                        <textarea id="gradCode" class="code-input w-100" rows="3"></textarea>
+                        <button class="btn mt-2" onclick="copyToClipboard('gradCode')">Copy CSS</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Image -->
+            <div id="tab-image" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2>Image Color Extractor</h2>
+                    <div class="image-area" onclick="document.getElementById('imgUpload').click()">
+                        <p id="uploadText">Click to Upload Image</p>
+                        <img id="uploadedImage" style="display:none">
+                    </div>
+                    <input type="file" id="imgUpload" class="hidden-file" accept="image/*" onchange="handleImageUpload(event)">
+                    <canvas id="imgCanvas" style="display:none"></canvas>
+                    
+                    <h3 class="mt-2">Extracted Palette</h3>
+                    <div class="palette-container" id="imagePalette"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Preview & Contrast -->
+            <div id="tab-preview" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2>Accessibility & Preview</h2>
+                    <div class="preview-box" id="previewBox" style="background-color: #FF4500; color: #FFFFFF;">
+                        <h3>Button Text</h3>
+                        <p>This is how text looks on the background.</p>
+                    </div>
+                    
+                    <div class="app-grid">
+                        <div>
+                            <label>Background</label>
+                            <input type="color" id="contrastBg" value="#FF4500" class="w-100" oninput="checkContrast()">
+                        </div>
+                        <div>
+                            <label>Text Color</label>
+                            <input type="color" id="contrastText" value="#FFFFFF" class="w-100" oninput="checkContrast()">
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <p>Contrast Ratio: <span id="contrastRatio" style="font-weight:bold">--</span></p>
+                        <p>WCAG AA: <span id="wcagAA" class="accessibility-badge">Checking...</span></p>
+                        <p>WCAG AAA: <span id="wcagAAA" class="accessibility-badge">Checking...</span></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">Copied to clipboard!</div>
+
+<script>
+    // --- State Management ---
+    let currentColor = { r: 255, g: 69, b: 0 }; // Default Orange Red
+    let history = [];
+    let savedPalettes = [];
+
+    // --- Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+        setColorFromHex('#FF4500');
+        updateGradient();
+        
+        // Eyedropper API Check
+        if (!window.EyeDropper) {
+            document.getElementById('eyedropperBtn').style.display = 'none';
+        }
+    });
+
+    // --- Core Color Logic ---
+    const nativePicker = document.getElementById('nativePicker');
+    const hueSlider = document.getElementById('hueSlider');
+    const inputHex = document.getElementById('inputHex');
+
+    nativePicker.addEventListener('input', (e) => setColorFromHex(e.target.value));
+    
+    inputHex.addEventListener('change', (e) => {
+        let val = e.target.value;
+        if(!val.startsWith('#')) val = '#' + val;
+        if(/^#[0-9A-F]{6}$/i.test(val)) setColorFromHex(val);
+    });
+
+    // Hue Slider Logic
+    hueSlider.addEventListener('input', (e) => {
+        const h = e.target.value;
+        const s = 100; 
+        const l = 50; 
+        const rgb = hslToRgb(h/360, s/100, l/100);
+        const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
+        setColorFromHex(hex);
+    });
+
+    function setColorFromHex(hex) {
+        // Update State
+        const rgb = hexToRgb(hex);
+        currentColor = rgb;
+
+        // Update UI
+        document.getElementById('mainColorDisplay').style.backgroundColor = hex;
+        document.getElementById('displayHex').innerText = hex;
+        document.getElementById('displayHex').style.color = getContrastColor(hex);
+        nativePicker.value = hex;
+        inputHex.value = hex;
+
+        // Update RGB Input
+        document.getElementById('inputRgb').value = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+        // Update HSL
+        const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+        document.getElementById('inputHsl').value = `hsl(${Math.round(hsl.h * 360)}, ${Math.round(hsl.s * 100)}%, ${Math.round(hsl.l * 100)}%)`;
+
+        // Update CMYK
+        const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+        document.getElementById('inputCmyk').value = `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
+
+        // Contrast Checker Sync
+        document.getElementById('contrastBg').value = hex;
+        checkContrast();
+
+        // Update Harmonies if visible
+        generateHarmonies();
+
+        addToHistory(hex);
+    }
+
+    // --- Converters ---
+    function hexToRgb(hex) {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : null;
+    }
+
+    function rgbToHex(r, g, b) {
+        return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+    }
+
+    function rgbToHsl(r, g, b) {
+        r /= 255, g /= 255, b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h, s, l = (max + min) / 2;
+        if (max === min) { h = s = 0; } else {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+                case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                case g: h = (b - r) / d + 2; break;
+                case b: h = (r - g) / d + 4; break;
+            }
+            h /= 6;
+        }
+        return { h, s, l };
+    }
+
+    function hslToRgb(h, s, l) {
+        let r, g, b;
+        if (s === 0) { r = g = b = l; } else {
+            const hue2rgb = (p, q, t) => {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1/6) return p + (q - p) * 6 * t;
+                if (t < 1/2) return q;
+                if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                return p;
+            };
+            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+            const p = 2 * l - q;
+            r = hue2rgb(p, q, h + 1/3);
+            g = hue2rgb(p, q, h);
+            b = hue2rgb(p, q, h - 1/3);
+        }
+        return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+
+    function rgbToCmyk(r, g, b) {
+        let c = 1 - (r / 255);
+        let m = 1 - (g / 255);
+        let y = 1 - (b / 255);
+        let k = Math.min(c, Math.min(m, y));
+        c = (c - k) / (1 - k);
+        m = (m - k) / (1 - k);
+        y = (y - k) / (1 - k);
+        return {
+            c: isNaN(c) ? 0 : Math.round(c * 100),
+            m: isNaN(m) ? 0 : Math.round(m * 100),
+            y: isNaN(y) ? 0 : Math.round(y * 100),
+            k: Math.round(k * 100)
+        };
+    }
+
+    // --- Features ---
+
+    // 1. Eyedropper
+    document.getElementById('eyedropperBtn').addEventListener('click', async () => {
+        if (!window.EyeDropper) return;
+        const eyeDropper = new EyeDropper();
+        try {
+            const result = await eyeDropper.open();
+            setColorFromHex(result.sRGBHex);
+        } catch (e) { console.log("User canceled"); }
+    });
+
+    // 2. Random Color
+    function generateRandomColor() {
+        const randomColor = Math.floor(Math.random()*16777215).toString(16);
+        setColorFromHex("#" + randomColor.padStart(6, '0'));
+    }
+
+    // 3. History
+    function addToHistory(hex) {
+        if (history.includes(hex)) return;
+        history.unshift(hex);
+        if (history.length > 10) history.pop();
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        container.innerHTML = '';
+        history.forEach(color => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.style.backgroundColor = color;
+            div.onclick = () => setColorFromHex(color);
+            container.appendChild(div);
+        });
+    }
+
+    function clearHistory() { history = []; renderHistory(); }
+
+    // 4. Generator (Harmonies)
+    function generateHarmonies() {
+        const type = document.getElementById('harmonyType').value;
+        const container = document.getElementById('harmonyContainer');
+        container.innerHTML = '';
+        
+        const baseHsl = rgbToHsl(currentColor.r, currentColor.g, currentColor.b);
+        let offsets = [];
+
+        switch(type) {
+            case 'complementary': offsets = [0, 180]; break;
+            case 'analogous': offsets = [0, -30, 30]; break;
+            case 'triadic': offsets = [0, 120, 240]; break;
+            case 'tetradic': offsets = [0, 90, 180, 270]; break;
+            case 'monochromatic': 
+                // Handle differently (saturation/lightness changes)
+                for(let i=0; i<5; i++) {
+                    const rgb = hslToRgb(baseHsl.h, baseHsl.s, Math.max(0.1, Math.min(0.9, i * 0.2)));
+                    createSwatch(rgbToHex(rgb[0], rgb[1], rgb[2]), container);
+                }
+                return; 
+            case 'split': offsets = [0, 150, 210]; break;
+        }
+
+        offsets.forEach(deg => {
+            let h = (baseHsl.h * 360 + deg) % 360;
+            if(h < 0) h += 360;
+            const rgb = hslToRgb(h/360, baseHsl.s, baseHsl.l);
+            createSwatch(rgbToHex(rgb[0], rgb[1], rgb[2]), container);
+        });
+    }
+
+    function createSwatch(hex, container) {
+        const div = document.createElement('div');
+        div.className = 'color-swatch';
+        div.style.backgroundColor = hex;
+        div.innerText = hex;
+        div.onclick = () => {
+            setColorFromHex(hex);
+            copyToClipboardText(hex);
+        }
+        container.appendChild(div);
+    }
+
+    // 5. Gradient
+    function updateGradient() {
+        const c1 = document.getElementById('grad1').value;
+        const c2 = document.getElementById('grad2').value;
+        const type = document.getElementById('gradType').value;
+        const angle = document.getElementById('gradAngle').value;
+        
+        let css = '';
+        if(type === 'linear') {
+            css = `linear-gradient(${angle}deg, ${c1}, ${c2})`;
+        } else {
+            css = `radial-gradient(circle, ${c1}, ${c2})`;
+        }
+        
+        document.getElementById('gradientPreview').style.background = css;
+        document.getElementById('gradCode').value = `background: ${css};`;
+    }
+
+    // 6. Image Extractor
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if(!file) return;
+        
+        const img = document.getElementById('uploadedImage');
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            img.style.display = 'block';
+            document.getElementById('uploadText').style.display = 'none';
+            
+            img.onload = function() {
+                extractColors(img);
+            }
+        }
+        reader.readAsDataURL(file);
+    }
+
+    function extractColors(imageElement) {
+        const canvas = document.getElementById('imgCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = imageElement.naturalWidth;
+        canvas.height = imageElement.naturalHeight;
+        ctx.drawImage(imageElement, 0, 0);
+
+        // Simple Random Sampling to extract 5 colors
+        const container = document.getElementById('imagePalette');
+        container.innerHTML = '';
+        
+        for(let i=0; i<5; i++) {
+            const x = Math.floor(Math.random() * canvas.width);
+            const y = Math.floor(Math.random() * canvas.height);
+            const data = ctx.getImageData(x, y, 1, 1).data;
+            const hex = rgbToHex(data[0], data[1], data[2]);
+            createSwatch(hex, container);
+        }
+    }
+
+    // 7. Contrast Checker
+    function checkContrast() {
+        const bg = document.getElementById('contrastBg').value;
+        const fg = document.getElementById('contrastText').value;
+        const box = document.getElementById('previewBox');
+        
+        box.style.backgroundColor = bg;
+        box.style.color = fg;
+        
+        const lum1 = getLuminance(hexToRgb(bg));
+        const lum2 = getLuminance(hexToRgb(fg));
+        const bright = Math.max(lum1, lum2);
+        const dark = Math.min(lum1, lum2);
+        const ratio = (bright + 0.05) / (dark + 0.05);
+        
+        document.getElementById('contrastRatio').innerText = ratio.toFixed(2);
+        
+        const aa = document.getElementById('wcagAA');
+        const aaa = document.getElementById('wcagAAA');
+        
+        aa.className = ratio >= 4.5 ? 'accessibility-badge pass' : 'accessibility-badge fail';
+        aa.innerText = ratio >= 4.5 ? 'PASS' : 'FAIL';
+        
+        aaa.className = ratio >= 7 ? 'accessibility-badge pass' : 'accessibility-badge fail';
+        aaa.innerText = ratio >= 7 ? 'PASS' : 'FAIL';
+    }
+
+    function getLuminance(rgb) {
+        const a = [rgb.r, rgb.g, rgb.b].map(function(v) {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+    }
+
+    function getContrastColor(hex) {
+        const rgb = hexToRgb(hex);
+        const yiq = ((rgb.r*299)+(rgb.g*587)+(rgb.b*114))/1000;
+        return (yiq >= 128) ? 'black' : 'white';
+    }
+
+    // --- Utilities ---
+
+    function switchTab(tabId) {
+        // Hide all
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        // Show active
+        document.getElementById('tab-' + tabId).style.display = 'block';
+        event.target.classList.add('active');
+        
+        // Force refresh specific tabs
+        if(tabId === 'generator') generateHarmonies();
+        if(tabId === 'preview') checkContrast();
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.log(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+
+    function copyToClipboard(elementId) {
+        const copyText = document.getElementById(elementId);
+        copyText.select();
+        document.execCommand("copy");
+        showToast("Code copied to clipboard!");
+    }
+
+    function copyToClipboardText(text) {
+        navigator.clipboard.writeText(text);
+        showToast(`Copied ${text}`);
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function savePalette() {
+        const type = document.getElementById('harmonyType').value;
+        const container = document.getElementById('savedPalettes');
+        const colors = [];
+        document.querySelectorAll('#harmonyContainer .color-swatch').forEach(sw => {
+            colors.push(sw.innerText);
+        });
+
+        const div = document.createElement('div');
+        div.style.marginBottom = "10px";
+        div.innerHTML = `<strong>${type}:</strong> ${colors.join(', ')}`;
+        container.appendChild(div);
+        showToast("Palette Saved internally");
+    }
+
+</script>
+</body>
+</html>
